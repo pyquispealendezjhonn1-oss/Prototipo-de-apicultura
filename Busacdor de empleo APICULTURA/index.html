@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Apicultura Nickzon — Prototipo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF7E9;
+    --honey:#D98E04;
+    --honey-dark:#B06E02;
+    --hive-brown:#5C3A15;
+    --ink:#2E2A1F;
+    --sage:#7C8F55;
+    --stripe:#1E1B14;
+    --card:#FFFFFF;
+    --line:#EBDFC4;
+    --danger:#B4472B;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background: linear-gradient(180deg,#F3EAD3, #EADFC1);
+    min-height:100vh;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:32px 16px;
+    font-family:'Work Sans', sans-serif;
+    color:var(--ink);
+  }
+  .rig{
+    display:flex;
+    gap:28px;
+    flex-wrap:wrap;
+    justify-content:center;
+    align-items:flex-start;
+  }
+  .phone{
+    width:380px;
+    height:800px;
+    background:var(--cream);
+    border-radius:38px;
+    border:8px solid var(--stripe);
+    box-shadow:0 25px 60px -15px rgba(30,27,20,0.45);
+    overflow:hidden;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+  }
+  .notch{
+    position:absolute;
+    top:8px; left:50%; transform:translateX(-50%);
+    width:120px; height:22px;
+    background:var(--stripe);
+    border-radius:0 0 16px 16px;
+    z-index:50;
+  }
+  .screen{
+    flex:1;
+    display:none;
+    flex-direction:column;
+    overflow-y:auto;
+    padding-bottom:78px;
+  }
+  .screen.active{display:flex;}
+  .screen::-webkit-scrollbar{width:0;}
+ 
+  /* ===== Honeycomb header motif ===== */
+  .comb-header{
+    position:relative;
+    background:var(--hive-brown);
+    padding:44px 20px 22px;
+    color:var(--cream);
+    overflow:hidden;
+  }
+  .comb-header svg.bg{
+    position:absolute; top:-20px; right:-40px; opacity:.18; width:220px; height:220px;
+  }
+  .brand{
+    display:flex; align-items:center; gap:8px;
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:22px;
+    letter-spacing:0.2px;
+    position:relative; z-index:2;
+  }
+  .brand .dot{width:8px;height:8px;background:var(--honey);border-radius:2px; transform:rotate(45deg);}
+  .tagline{
+    font-size:12.5px;
+    opacity:.85;
+    margin-top:4px;
+    position:relative; z-index:2;
+    font-weight:500;
+  }
+  .search-bar{
+    margin-top:16px;
+    background:var(--cream);
+    border-radius:14px;
+    padding:11px 14px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    color:var(--hive-brown);
+    font-size:13.5px;
+    position:relative; z-index:2;
+  }
+  .search-bar svg{width:16px;height:16px; flex-shrink:0;}
+ 
+  .content{padding:16px 18px 4px;}
+  .section-label{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:15px;
+    color:var(--hive-brown);
+    margin-bottom:10px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .section-label span.see-all{font-size:11px; color:var(--honey-dark); font-weight:600; font-family:'Work Sans';}
+ 
+  /* category hex chips */
+  .cats{
+    display:flex; gap:10px; overflow-x:auto; padding:2px 18px 14px; margin:0 -18px;
+  }
+  .cat{
+    min-width:84px;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:12px 10px;
+    text-align:center;
+    font-size:11px;
+    font-weight:600;
+    color:var(--hive-brown);
+    flex-shrink:0;
+    cursor:pointer;
+    transition:.15s;
+  }
+  .cat.active{background:var(--honey); color:#fff; border-color:var(--honey);}
+  .cat .hexicon{width:26px; height:26px; margin:0 auto 6px;}
+ 
+  /* job cards */
+  .job-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:14px;
+    margin-bottom:12px;
+    cursor:pointer;
+    transition:.15s;
+    position:relative;
+  }
+  .job-card:active{transform:scale(.98);}
+  .job-top{display:flex; justify-content:space-between; align-items:flex-start; gap:8px;}
+  .job-title{font-family:'Fraunces', serif; font-weight:600; font-size:15.5px; color:var(--ink); line-height:1.25;}
+  .job-tag{
+    font-size:10px; font-weight:700; padding:3px 8px; border-radius:20px;
+    background:#F3EAD3; color:var(--honey-dark); white-space:nowrap; text-transform:uppercase; letter-spacing:.3px;
+  }
+  .job-tag.urgent{background:#F6E3DC; color:var(--danger);}
+  .job-meta{font-size:12px; color:#8A7C5F; margin-top:6px; display:flex; gap:12px; flex-wrap:wrap;}
+  .job-meta b{color:var(--hive-brown);}
+  .job-pay{
+    margin-top:10px; font-weight:700; color:var(--sage); font-size:13.5px;
+    display:flex; align-items:center; gap:6px;
+  }
+ 
+  /* bottom nav */
+  .bottom-nav{
+    position:absolute; bottom:0; left:0; right:0;
+    background:#fff;
+    border-top:1px solid var(--line);
+    display:flex;
+    padding:10px 6px 14px;
+    z-index:40;
+  }
+  .nav-btn{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;
+    background:none; border:none; cursor:pointer;
+    font-family:'Work Sans'; font-size:10.5px; font-weight:600;
+    color:#B4A576;
+    padding:4px 0;
+  }
+  .nav-btn svg{width:20px; height:20px;}
+  .nav-btn.active{color:var(--honey-dark);}
+ 
+  /* ===== Job Detail screen ===== */
+  .detail-hero{
+    background:var(--hive-brown);
+    padding:44px 20px 30px;
+    color:var(--cream);
+    position:relative;
+    overflow:hidden;
+  }
+  .back-btn{
+    background:rgba(255,255,255,.15);
+    border:none; width:34px; height:34px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; color:var(--cream); position:relative; z-index:2;
+    margin-bottom:16px;
+  }
+  .detail-hero h1{
+    font-family:'Fraunces', serif; font-size:22px; font-weight:700; line-height:1.25;
+    position:relative; z-index:2;
+  }
+  .detail-hero .farm{font-size:13px; opacity:.85; margin-top:6px; position:relative; z-index:2;}
+  .detail-body{padding:20px 18px 4px;}
+  .info-grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:18px;
+  }
+  .info-box{
+    background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px;
+  }
+  .info-box .lbl{font-size:10px; text-transform:uppercase; letter-spacing:.4px; color:#B4A576; font-weight:700;}
+  .info-box .val{font-family:'Fraunces', serif; font-weight:600; font-size:14.5px; color:var(--hive-brown); margin-top:3px;}
+  .desc-block h3{
+    font-family:'Fraunces', serif; font-size:14.5px; color:var(--hive-brown); margin-bottom:8px; font-weight:600;
+  }
+  .desc-block p{font-size:13px; line-height:1.6; color:#4A4433; margin-bottom:16px;}
+  .req-list{list-style:none; margin-bottom:20px;}
+  .req-list li{
+    font-size:13px; color:#4A4433; padding:7px 0 7px 22px; position:relative; border-bottom:1px dashed var(--line);
+  }
+  .req-list li:before{
+    content:''; position:absolute; left:0; top:12px; width:9px; height:9px;
+    background:var(--honey); transform:rotate(45deg); border-radius:2px;
+  }
+  .apply-bar{
+    position:absolute; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--line);
+    padding:14px 18px 20px; z-index:40; display:flex; gap:10px; align-items:center;
+  }
+  .apply-btn{
+    flex:1; background:var(--honey); color:#fff; border:none; border-radius:14px;
+    padding:14px; font-weight:700; font-size:14px; font-family:'Work Sans'; cursor:pointer;
+  }
+  .apply-btn:active{background:var(--honey-dark);}
+  .save-btn{
+    width:48px; height:48px; border-radius:14px; border:1px solid var(--line); background:var(--card);
+    display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;
+  }
+ 
+  /* ===== Profile screen ===== */
+  .profile-hero{
+    background:var(--hive-brown); padding:44px 20px 40px; text-align:center; color:var(--cream); position:relative; overflow:hidden;
+  }
+  .avatar{
+    width:74px; height:74px; border-radius:50%; background:var(--honey); margin:0 auto 12px;
+    display:flex; align-items:center; justify-content:center; font-family:'Fraunces', serif; font-weight:700;
+    font-size:26px; color:#fff; border:3px solid var(--cream); position:relative; z-index:2;
+  }
+  .profile-hero h2{font-family:'Fraunces', serif; font-size:18px; position:relative; z-index:2;}
+  .profile-hero .role{font-size:12.5px; opacity:.85; margin-top:3px; position:relative; z-index:2;}
+  .stats-row{
+    display:flex; justify-content:center; gap:26px; margin-top:18px; position:relative; z-index:2;
+  }
+  .stat{text-align:center;}
+  .stat b{font-family:'Fraunces', serif; font-size:17px; display:block;}
+  .stat span{font-size:10px; opacity:.8; text-transform:uppercase; letter-spacing:.4px;}
+  .skill-chip{
+    display:inline-block; background:#F3EAD3; color:var(--hive-brown); font-size:11.5px; font-weight:600;
+    padding:6px 12px; border-radius:20px; margin:0 6px 8px 0;
+  }
+  .applied-card{
+    background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:10px;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .applied-card .name{font-family:'Fraunces', serif; font-weight:600; font-size:13.5px; color:var(--ink);}
+  .applied-card .farm-name{font-size:11px; color:#8A7C5F; margin-top:2px;}
+  .status-pill{font-size:10px; font-weight:700; padding:4px 9px; border-radius:20px;}
+  .status-pill.pending{background:#F3EAD3; color:var(--honey-dark);}
+  .status-pill.accepted{background:#E4EAD6; color:var(--sage);}
+ 
+  .toast{
+    position:absolute; top:52px; left:50%; transform:translateX(-50%) translateY(-10px);
+    background:var(--stripe); color:#fff; padding:10px 18px; border-radius:12px; font-size:12.5px; font-weight:600;
+    opacity:0; pointer-events:none; transition:.25s; z-index:100; white-space:nowrap;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+ 
+  .footer-note{
+    text-align:center; font-size:12px; color:#8A7C5F; margin-top:18px; max-width:380px; line-height:1.5;
+  }
+
+  /* ===== Estilos de los inputs del Login ===== */
+  .auth-input {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-family: 'Work Sans', sans-serif;
+    font-size: 13.5px;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .auth-input:focus {
+    border-color: var(--honey);
+  }
+</style>
+</head>
+<body>
+ 
+<div class="rig">
+<div class="phone">
+  <div class="notch"></div>
+  <div class="toast" id="toast">Postulación enviada ✓</div>
+ 
+  <!-- ===================== PANTALLA 0: LOGIN ===================== -->
+  <div class="screen active" id="screen-login" style="padding-bottom: 0;">
+    <div class="comb-header" style="padding: 60px 20px 40px; text-align: center;">
+      <svg class="bg" viewBox="0 0 100 100" style="right: 50%; transform: translateX(50%); top: -10px; opacity: .12; width: 220px; height: 220px;"><g fill="#FFF7E9">
+        <polygon points="20,2 34,10 34,26 20,34 6,26 6,10"/>
+        <polygon points="48,2 62,10 62,26 48,34 34,26 34,10"/>
+        <polygon points="34,26 48,34 48,50 34,58 20,50 20,34"/>
+      </g></svg>
+      <div class="brand" style="justify-content: center; font-size: 26px;"><span class="dot"></span>Apicultura Nickzon</div>
+      <div class="tagline" style="font-size: 13.5px; margin-top: 6px; opacity: 0.9;">Tu colmena de oportunidades laborales</div>
+    </div>
+
+    <div class="content" style="padding: 32px 22px;">
+      <form id="loginForm" onsubmit="handleLogin(event)" style="display: flex; flex-direction: column; gap: 18px;">
+        <div>
+          <label style="display: block; font-size: 12.5px; font-weight: 600; color: var(--hive-brown); margin-bottom: 6px;">Correo electrónico o Celular</label>
+          <input type="text" id="login-username" required placeholder="ejemplo@correo.com" class="auth-input">
+        </div>
+
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <label style="font-size: 12.5px; font-weight: 600; color: var(--hive-brown);">Contraseña</label>
+            <a href="#" style="font-size: 11px; color: var(--honey-dark); font-weight: 600; text-decoration: none;">¿La olvidaste?</a>
+          </div>
+          <input type="password" id="login-password" required placeholder="••••••••" class="auth-input">
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 8px; margin-top: 2px;">
+          <input type="checkbox" id="login-remember" style="accent-color: var(--honey); cursor: pointer;">
+          <label for="login-remember" style="font-size: 12px; color: #635A46; cursor: pointer; user-select: none;">Recordar mi cuenta</label>
+        </div>
+
+        <button type="submit" class="apply-btn" style="flex: none; width: 100%; margin-top: 12px; padding: 14px; font-size: 14.5px;">
+          Ingresar al Colmenar
+        </button>
+      </form>
+
+      <div style="text-align: center; margin-top: 36px; font-size: 13px; color: #8A7C5F;">
+        ¿No tienes una cuenta? <br>
+        <a href="#" style="color: var(--honey-dark); font-weight: 700; text-decoration: none; display: inline-block; margin-top: 4px;">Regístrate aquí</a>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- ===================== PANTALLA 1: INICIO / BUSCAR ===================== -->
+  <div class="screen" id="screen-home">
+    <div class="comb-header">
+      <svg class="bg" viewBox="0 0 100 100"><g fill="#FFF7E9">
+        <polygon points="20,2 34,10 34,26 20,34 6,26 6,10"/>
+        <polygon points="48,2 62,10 62,26 48,34 34,26 34,10"/>
+        <polygon points="76,2 90,10 90,26 76,34 62,26 62,10"/>
+        <polygon points="34,26 48,34 48,50 34,58 20,50 20,34"/>
+        <polygon points="62,26 76,34 76,50 62,58 48,50 48,34"/>
+      </g></svg>
+      <div class="brand"><span class="dot"></span>Apicultura Nickzon</div>
+      <div class="tagline">Empleo apícola cerca de tu colmenar</div>
+      <div class="search-bar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        Buscar: "cosecha de miel, Cusco"
+      </div>
+    </div>
+ 
+    <div class="content">
+      <div class="section-label">Categorías</div>
+    </div>
+    <div class="cats">
+      <div class="cat active" onclick="filterCat(this)">
+        <svg class="hexicon" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><path d="M12 2l8 4.6v9L12 20l-8-4.4v-9z"/></svg>
+        Todos
+      </div>
+      <div class="cat" onclick="filterCat(this)">
+        <svg class="hexicon" viewBox="0 0 24 24" fill="none" stroke="#5C3A15" stroke-width="1.6"><path d="M12 3c3 3 5 6 5 9a5 5 0 01-10 0c0-3 2-6 5-9z"/></svg>
+        Polinización
+      </div>
+      <div class="cat" onclick="filterCat(this)">
+        <svg class="hexicon" viewBox="0 0 24 24" fill="none" stroke="#5C3A15" stroke-width="1.6"><rect x="4" y="9" width="16" height="8" rx="1"/><path d="M8 9V6h8v3"/></svg>
+        Cosecha
+      </div>
+      <div class="cat" onclick="filterCat(this)">
+        <svg class="hexicon" viewBox="0 0 24 24" fill="none" stroke="#5C3A15" stroke-width="1.6"><path d="M4 12h16M4 8h10M4 16h13"/></svg>
+        Traslado
+      </div>
+      <div class="cat" onclick="filterCat(this)">
+        <svg class="hexicon" viewBox="0 0 24 24" fill="none" stroke="#5C3A15" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+        Manejo
+      </div>
+    </div>
+ 
+    <div class="content">
+      <div class="section-label">Empleos publicados hoy <span class="see-all">Ver mapa</span></div>
+ 
+      <div class="job-card" onclick="openDetail('poliniza')">
+        <div class="job-top">
+          <div class="job-title">Cuadrilla de polinización — palto</div>
+          <div class="job-tag urgent">Urgente</div>
+        </div>
+        <div class="job-meta"><span>📍 <b>Ica, Perú</b></span><span>⏱ Temporal · 15 días</span></div>
+        <div class="job-pay">💰 S/ 80 / día</div>
+      </div>
+ 
+      <div class="job-card" onclick="openDetail('cosecha')">
+        <div class="job-top">
+          <div class="job-title">Ayudante de cosecha y extracción de miel</div>
+          <div class="job-tag">Temporada</div>
+        </div>
+        <div class="job-meta"><span>📍 <b>Oxapampa, Perú</b></span><span>⏱ 3 semanas</span></div>
+        <div class="job-pay">💰 S/ 70 / día + alojamiento</div>
+      </div>
+ 
+      <div class="job-card" onclick="openDetail('manejo')">
+        <div class="job-top">
+          <div class="job-title">Técnico en manejo y sanidad de colmenas</div>
+          <div class="job-tag">Fijo</div>
+        </div>
+        <div class="job-meta"><span>📍 <b>Cusco, Perú</b></span><span>⏱ Contrato 6 meses</span></div>
+        <div class="job-pay">💰 S/ 1,600 / mes</div>
+      </div>
+ 
+      <div class="job-card" onclick="openDetail('traslado')">
+        <div class="job-top">
+          <div class="job-title">Conductor para traslado de colmenas</div>
+          <div class="job-tag">Por evento</div>
+        </div>
+        <div class="job-meta"><span>📍 <b>Arequipa, Perú</b></span><span>⏱ 2 días</span></div>
+        <div class="job-pay">💰 S/ 250 (pago único)</div>
+      </div>
+    </div>
+ 
+    <div class="bottom-nav">
+      <button class="nav-btn active" onclick="go('screen-home', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>
+        Buscar
+      </button>
+      <button class="nav-btn" onclick="go('screen-detail-tab', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4.6v9L12 20l-8-4.4v-9z"/></svg>
+        Postulados
+      </button>
+      <button class="nav-btn" onclick="go('screen-profile', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+        Perfil
+      </button>
+    </div>
+  </div>
+ 
+  <!-- ===================== PANTALLA 2: DETALLE DE EMPLEO ===================== -->
+  <div class="screen" id="screen-detail">
+    <div class="detail-hero">
+      <svg class="bg" viewBox="0 0 100 100" style="position:absolute;top:-30px;right:-30px;opacity:.15;width:180px;"><g fill="#FFF7E9">
+        <polygon points="20,2 34,10 34,26 20,34 6,26 6,10"/>
+        <polygon points="48,2 62,10 62,26 48,34 34,26 34,10"/>
+        <polygon points="34,26 48,34 48,50 34,58 20,50 20,34"/>
+      </g></svg>
+      <button class="back-btn" onclick="go('screen-home', document.querySelectorAll('.nav-btn')[0])">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="16" height="16"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <h1 id="d-title">Cuadrilla de polinización — palto</h1>
+      <div class="farm" id="d-farm">Fundo Los Olivos · Ica, Perú</div>
+    </div>
+ 
+    <div class="detail-body">
+      <div class="info-grid">
+        <div class="info-box"><div class="lbl">Pago</div><div class="val" id="d-pay">S/ 80 / día</div></div>
+        <div class="info-box"><div class="lbl">Duración</div><div class="val" id="d-dur">15 días</div></div>
+        <div class="info-box"><div class="lbl">Vacantes</div><div class="val" id="d-vac">6 personas</div></div>
+        <div class="info-box"><div class="lbl">Inicio</div><div class="val" id="d-start">28 jul 2026</div></div>
+      </div>
+ 
+      <div class="desc-block">
+        <h3>Descripción</h3>
+        <p id="d-desc">Se requiere personal para distribuir colmenas entre hileras de palto durante el periodo de floración, revisar la actividad de las abejas y apoyar en el retiro de las colmenas al finalizar el contrato.</p>
+ 
+        <h3>Requisitos</h3>
+        <ul class="req-list" id="d-reqs">
+          <li>Experiencia previa con manejo de colmenas (mínimo 6 meses)</li>
+          <li>Disponibilidad para trasladarse al fundo</li>
+          <li>Uso correcto de equipo de protección apícola</li>
+          <li>Documento de identidad vigente</li>
+        </ul>
+      </div>
+    </div>
+ 
+    <div class="apply-bar">
+      <button class="save-btn" onclick="toast('Guardado en favoritos ✓')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#5C3A15" stroke-width="2" width="20" height="20"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+      </button>
+      <button class="apply-btn" onclick="applyJob()">Postularme a este empleo</button>
+    </div>
+  </div>
+ 
+  <!-- ===================== PANTALLA 3: PERFIL / POSTULACIONES ===================== -->
+  <div class="screen" id="screen-profile">
+    <div class="profile-hero">
+      <svg class="bg" viewBox="0 0 100 100" style="position:absolute;top:-20px;left:-30px;opacity:.15;width:180px;"><g fill="#FFF7E9">
+        <polygon points="20,2 34,10 34,26 20,34 6,26 6,10"/>
+        <polygon points="48,2 62,10 62,26 48,34 34,26 34,10"/>
+      </g></svg>
+      <div class="avatar">JQ</div>
+      <h2>Jhon Quispe Alenedez</h2>
+      <div class="role">Apicultor · 3 años de experiencia</div>
+      <div class="stats-row">
+        <div class="stat"><b>12</b><span>Postulaciones</span></div>
+        <div class="stat"><b>4</b><span>Trabajos</span></div>
+        <div class="stat"><b>4.8</b><span>Calificación</span></div>
+      </div>
+    </div>
+ 
+    <div class="content" style="padding-top:20px;">
+      <div class="section-label">Habilidades</div>
+      <div style="margin-bottom:20px;">
+        <span class="skill-chip">Manejo de colmenas</span>
+        <span class="skill-chip">Extracción de miel</span>
+        <span class="skill-chip">Polinización dirigida</span>
+        <span class="skill-chip">Sanidad apícola</span>
+        <span class="skill-chip">Traslado de colmenas</span>
+      </div>
+ 
+      <div class="section-label">Mis postulaciones</div>
+      <div class="applied-card">
+        <div><div class="name">Cosecha y extracción de miel</div><div class="farm-name">Apiario San Martín · Oxapampa</div></div>
+        <div class="status-pill pending">En revisión</div>
+      </div>
+      <div class="applied-card">
+        <div><div class="name">Técnico en manejo de colmenas</div><div class="farm-name">Colmenar Andino · Cusco</div></div>
+        <div class="status-pill accepted">Aceptado</div>
+      </div>
+      <div class="applied-card">
+        <div><div class="name">Traslado de colmenas</div><div class="farm-name">Fundo El Girasol · Arequipa</div></div>
+        <div class="status-pill pending">En revisión</div>
+      </div>
+    </div>
+ 
+    <div class="bottom-nav">
+      <button class="nav-btn" onclick="go('screen-home', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>
+        Buscar
+      </button>
+      <button class="nav-btn" onclick="go('screen-detail-tab', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4.6v9L12 20l-8-4.4v-9z"/></svg>
+        Postulados
+      </button>
+      <button class="nav-btn active" onclick="go('screen-profile', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+        Perfil
+      </button>
+    </div>
+  </div>
+ 
+</div>
+</div>
+ 
+<script>
+const jobs = {
+  poliniza: {
+    title:"Cuadrilla de polinización — palto",
+    farm:"Fundo Los Olivos · Ica, Perú",
+    pay:"S/ 80 / día",
+    dur:"15 días",
+    vac:"6 personas",
+    start:"28 jul 2026",
+    desc:"Se requiere personal para distribuir colmenas entre hileras de palto durante el periodo de floración, revisar la actividad de las abejas y apoyar en el retiro de las colmenas al finalizar el contrato.",
+    reqs:["Experiencia previa con manejo de colmenas (mínimo 6 meses)","Disponibilidad para trasladarse al fundo","Uso correcto de equipo de protección apícola","Documento de identidad vigente"]
+  },
+  cosecha: {
+    title:"Ayudante de cosecha y extracción de miel",
+    farm:"Apiario San Martín · Oxapampa, Perú",
+    pay:"S/ 70 / día + alojamiento",
+    dur:"3 semanas",
+    vac:"4 personas",
+    start:"3 ago 2026",
+    desc:"Apoyo en el desopercule de panales, extracción, filtrado y envasado de miel. Se brinda alojamiento y equipo de protección durante toda la temporada de cosecha.",
+    reqs:["Conocimiento básico de extracción de miel","Disponibilidad para residir en el apiario 3 semanas","Buen estado físico","Referencias de trabajo previo (deseable)"]
+  },
+  manejo: {
+    title:"Técnico en manejo y sanidad de colmenas",
+    farm:"Colmenar Andino · Cusco, Perú",
+    pay:"S/ 1,600 / mes",
+    dur:"Contrato 6 meses",
+    vac:"1 persona",
+    start:"1 ago 2026",
+    desc:"Responsable de la revisión sanitaria periódica de las colmenas, control de plagas (varroa, polilla), alimentación suplementaria y registro de producción del colmenar.",
+    reqs:["Formación técnica en apicultura o afín","Experiencia mínima de 2 años en sanidad apícola","Licencia de conducir categoría A-I (deseable)","Disponibilidad para viajar dentro de la región"]
+  },
+  traslado: {
+    title:"Conductor para traslado de colmenas",
+    farm:"Fundo El Girasol · Arequipa, Perú",
+    pay:"S/ 250 (pago único)",
+    dur:"2 días",
+    vac:"2 personas",
+    start:"20 jul 2026",
+    desc:"Traslado nocturno de colmenas desde el valle hacia la zona de girasoles en floración. Incluye carga, aseguramiento y descarga siguiendo protocolos para minimizar el estrés de las colonias.",
+    reqs:["Licencia de conducir vigente (camión ligero)","Experiencia en traslado nocturno de colmenas","Disponibilidad horario nocturno","No alérgico a picaduras de abeja"]
+  }
+};
+ 
+function go(id, btn){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const target = id === 'screen-detail-tab' ? 'screen-detail' : id;
+  document.getElementById(target).classList.add('active');
+  if(btn){
+    const nav = btn.closest('.phone').querySelectorAll('.nav-btn');
+    nav.forEach(n=>n.classList.remove('active'));
+    btn.classList.add('active');
+  }
+}
+ 
+function openDetail(key){
+  const j = jobs[key];
+  document.getElementById('d-title').textContent = j.title;
+  document.getElementById('d-farm').textContent = j.farm;
+  document.getElementById('d-pay').textContent = j.pay;
+  document.getElementById('d-dur').textContent = j.dur;
+  document.getElementById('d-vac').textContent = j.vac;
+  document.getElementById('d-start').textContent = j.start;
+  document.getElementById('d-desc').textContent = j.desc;
+  const reqList = document.getElementById('d-reqs');
+  reqList.innerHTML = '';
+  j.reqs.forEach(r=>{
+    const li = document.createElement('li');
+    li.textContent = r;
+    reqList.appendChild(li);
+  });
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-detail').classList.add('active');
+}
+ 
+function filterCat(el){
+  el.parentElement.querySelectorAll('.cat').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+}
+ 
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+}
+ 
+function applyJob(){
+  toast('Postulación enviada ✓');
+}
+
+function handleLogin(event) {
+  event.preventDefault();
+  toast('Iniciando sesión... 🐝');
+  
+  setTimeout(() => {
+    go('screen-home', document.querySelectorAll('.nav-btn')[0]);
+  }, 800);
+}
+</script>
+ 
+</body>
+</html>
